@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>恐慌盤兩大領先指標檢查表｜Stock60s</title>
+  <meta name="description" content="用散戶多空比、VIX 與選擇權留倉，判斷市場是情緒恐慌，還是系統風險。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a0e;
+      --panel: #101720;
+      --panel2: #151d27;
+      --silver: #d7dde5;
+      --gold: #d8b766;
+      --gold2: #f4dc9a;
+      --line: rgba(216,183,102,.18);
+      --line2: rgba(215,221,229,.22);
+      --text: #f0eadc;
+      --muted: rgba(240,234,220,.7);
+      --faint: rgba(240,234,220,.42);
+      --red: #ef4444;
+      --red2: #fb7185;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 72% -10%, rgba(216,183,102,.12), transparent 34rem),
+        radial-gradient(circle at 8% 24%, rgba(239,68,68,.09), transparent 30rem),
+        linear-gradient(180deg, #070a0e 0%, #090d12 48%, #05070a 100%);
+      color: var(--text);
+      font-family: "Noto Sans TC", sans-serif;
+      line-height: 1.95;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(215,221,229,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(216,183,102,.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .page { position: relative; z-index: 1; }
+    .hero {
+      min-height: 92svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .72fr);
+      gap: 0;
+      align-items: end;
+      padding: 70px clamp(22px, 7vw, 88px);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .copy {
+      position: relative;
+      z-index: 2;
+      padding-right: clamp(0px, 4vw, 44px);
+    }
+    .copy::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 126px;
+      width: clamp(76px, 10vw, 132px);
+      height: 1px;
+      background: linear-gradient(to right, var(--gold), rgba(215,221,229,.2), transparent);
+      transform: translateX(46%);
+    }
+    .brand {
+      color: var(--gold);
+      font: 600 12px/1.5 "IBM Plex Mono", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      max-width: 980px;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(42px, 7.2vw, 92px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+    h1 span { color: var(--gold2); text-shadow: 0 0 54px rgba(216,183,102,.2); }
+    .hero p {
+      max-width: 720px;
+      margin: 34px 0 42px;
+      color: var(--muted);
+      font-size: clamp(18px, 2.25vw, 22px);
+      line-height: 2.05;
+      border-left: 2px solid var(--line);
+      padding-left: 22px;
+    }
+    .portrait {
+      align-self: center;
+      justify-self: end;
+      width: min(460px, 100%);
+      aspect-ratio: 4 / 5;
+      margin-left: clamp(-108px, -7vw, -42px);
+      margin-bottom: -4px;
+      position: relative;
+      z-index: 1;
+      opacity: .82;
+      overflow: hidden;
+      border: 1px solid rgba(215,221,229,.13);
+      background: rgba(16,23,32,.76);
+      box-shadow:
+        0 0 0 1px rgba(216,183,102,.08) inset,
+        -54px 0 96px rgba(7,10,14,.78),
+        0 28px 80px rgba(0,0,0,.35);
+    }
+    .portrait::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(216,183,102,.18);
+      z-index: 2;
+    }
+    .portrait::after {
+      content: "RISK DASHBOARD";
+      position: absolute;
+      left: 24px;
+      bottom: 22px;
+      z-index: 3;
+      color: rgba(216,183,102,.84);
+      font: 600 11px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .26em;
+      text-shadow: 0 2px 14px rgba(0,0,0,.9);
+    }
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 15%;
+      filter: grayscale(.12) contrast(1.03) saturate(.82);
+    }
+    .portrait .fade {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(to top, rgba(5,7,10,.78), transparent 48%),
+        linear-gradient(to right, rgba(7,10,14,.82), rgba(7,10,14,.16) 38%, transparent 68%);
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 220px));
+      gap: 1px;
+      max-width: 720px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+    .meta div { background: rgba(10,15,21,.92); padding: 18px; }
+    .meta strong {
+      display: block;
+      color: var(--gold2);
+      font: 600 24px/1.1 "IBM Plex Mono", monospace;
+      margin-bottom: 7px;
+    }
+    .meta small {
+      color: var(--faint);
+      display: block;
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: 0;
+      font-family: "Noto Serif TC", serif;
+    }
+    section { padding: 88px clamp(22px, 7vw, 88px); }
+    .inner { max-width: 980px; margin: 0 auto; }
+    .label {
+      color: var(--gold);
+      font: 600 11px/1.4 "IBM Plex Mono", monospace;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .lead {
+      max-width: 780px;
+      margin: 0 0 44px;
+      color: var(--muted);
+      font-size: clamp(19px, 2.2vw, 23px);
+      line-height: 2.05;
+    }
+    .risks { display: grid; gap: 14px; }
+    .risk {
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      background: linear-gradient(180deg, rgba(21,29,39,.96), rgba(10,15,21,.96));
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+    .risk::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(239,68,68,.8), var(--gold), transparent);
+      opacity: .58;
+    }
+    .risk-num {
+      display: grid;
+      place-items: center;
+      border-right: 1px solid var(--line);
+      color: rgba(216,183,102,.22);
+      font: 600 clamp(42px, 7vw, 66px)/1 "IBM Plex Mono", monospace;
+      background: rgba(216,183,102,.03);
+    }
+    .risk-body { padding: 30px clamp(22px, 5vw, 38px) 36px; }
+    .risk-tag {
+      color: var(--red2);
+      font: 600 10px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .risk h2 {
+      margin: 0 0 16px;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.35;
+    }
+    .risk p { margin: 0 0 28px; color: var(--muted); line-height: 2; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      background: rgba(6,10,14,.55);
+      margin: 22px 0;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(216,183,102,.12);
+      border-right: 1px solid rgba(216,183,102,.12);
+      padding: 15px 16px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.95;
+    }
+    th { color: var(--gold2); background: rgba(216,183,102,.07); font-weight: 700; }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    th:last-child, td:last-child { border-right: 0; }
+    .checklist {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+      counter-reset: item;
+    }
+    .check {
+      counter-increment: item;
+      display: grid;
+      grid-template-columns: 44px 1fr 54px;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border: 1px solid rgba(216,183,102,.13);
+      background: rgba(7,10,14,.62);
+      color: var(--muted);
+      line-height: 1.95;
+    }
+    .check::before {
+      content: counter(item, decimal-leading-zero);
+      color: var(--gold);
+      font: 600 12px/1 "IBM Plex Mono", monospace;
+    }
+    .box {
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(216,183,102,.44);
+      background: rgba(216,183,102,.04);
+    }
+    .score {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .score div {
+      border-left: 3px solid var(--gold);
+      background: rgba(216,183,102,.06);
+      padding: 14px 18px;
+      color: var(--muted);
+      line-height: 1.95;
+    }
+    .locked {
+      margin-top: 28px;
+      border: 1px solid rgba(239,68,68,.28);
+      background: rgba(239,68,68,.06);
+      padding: 20px;
+      color: var(--muted);
+      line-height: 2;
+    }
+    .locked strong { color: var(--text); }
+    .cta {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(239,68,68,.12), transparent 28rem),
+        linear-gradient(180deg, var(--panel), #070a0e);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .cta h2 {
+      margin: 0 0 18px;
+      max-width: 780px;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1.25;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 34px;
+      max-width: 680px;
+    }
+    .btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 72px;
+      padding: 17px 20px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: rgba(7,10,14,.78);
+      transition: border-color .2s, transform .2s;
+      color: var(--text);
+    }
+    .btn:hover { border-color: rgba(215,221,229,.42); transform: translateY(-2px); }
+    .btn-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(216,183,102,.25);
+      background: rgba(216,183,102,.06);
+      color: var(--gold2);
+    }
+    .btn-icon svg { width: 20px; height: 20px; display: block; }
+    .btn span { color: var(--gold); font: 600 11px/1 "IBM Plex Mono", monospace; letter-spacing: .18em; }
+    .btn strong { display: block; margin-top: 6px; color: var(--text); }
+    footer {
+      padding: 28px clamp(22px, 7vw, 88px);
+      color: var(--faint);
+      font: 400 12px/1.8 "IBM Plex Mono", monospace;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 760px) {
+      .hero { min-height: 86svh; grid-template-columns: 1fr; padding-top: 76px; }
+      .copy { padding-right: 0; }
+      .copy::after { display: none; }
+      .portrait { justify-self: start; width: min(340px, 100%); order: -1; margin: 34px 0 0; opacity: .78; }
+      .meta, .buttons { grid-template-columns: 1fr; }
+      .risk { grid-template-columns: 78px 1fr; }
+      .risk-body { padding: 24px 18px 28px; }
+      .check { grid-template-columns: 36px 1fr 42px; padding: 13px; }
+      th, td { padding: 12px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="copy">
+        <div class="brand">PANIC RISK DASHBOARD</div>
+        <h1>暴跌時，<br><span>先別急著猜底</span></h1>
+        <p>用散戶多空比、VIX 與選擇權留倉，判斷市場現在是集體非理性恐慌，還是結構性系統風險。</p>
+        <div class="meta">
+          <div><strong>RISK 01</strong><small>散戶多空比</small></div>
+          <div><strong>RISK 02</strong><small>VIX 鈍化</small></div>
+          <div><strong>RISK 03</strong><small>大戶防線</small></div>
+        </div>
+      </div>
+      <figure class="portrait" aria-label="Stock60s 個人形象照">
+        <img src="portrait-v2.png" alt="Stock60s 個人形象照">
+        <span class="fade"></span>
+      </figure>
+    </header>
+
+    <section>
+      <div class="inner">
+        <div class="label">PUBLIC TOOL / RISK WARNING</div>
+        <p class="lead">恐慌盤裡，價格支撐常常會失效。先看市場情緒結構有沒有衰竭，再談技術面求底。</p>
+        <div class="risks">
+          <article class="risk">
+            <div class="risk-num">01</div>
+            <div class="risk-body">
+              <div class="risk-tag">RISK SIGNAL / RETAIL POSITION</div>
+              <h2>散戶是不是還在硬凹</h2>
+              <p>散戶多空比是極端反向指標。暴跌時如果散戶仍瘋狂抄底，通常代表籌碼還沒洗乾淨，後面仍可能有斷頭壓力。</p>
+              <table>
+                <thead><tr><th>數據狀態</th><th>代表意義</th><th>風險解讀</th></tr></thead>
+                <tbody>
+                  <tr><td>散戶多空比極端正值</td><td>散戶瘋狂抄底、死不認輸</td><td>融資可能還沒洗乾淨</td></tr>
+                  <tr><td>散戶多空比維持偏多</td><td>市場還有硬凹籌碼</td><td>斷頭壓力仍可能存在</td></tr>
+                  <tr><td>散戶多空比快速翻負</td><td>散戶停損或反手放空</td><td>可能進入情緒釋放階段</td></tr>
+                  <tr><td>價格續跌但散戶轉空</td><td>恐慌情緒開始極端</td><td>大資金可能開始觀察</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="risk">
+            <div class="risk-num">02</div>
+            <div class="risk-body">
+              <div class="risk-tag">DANGER LEVEL / VIX STRUCTURE</div>
+              <h2>恐慌是不是已經噴到鈍化</h2>
+              <p>VIX 是市場恐慌溫度計。真正值得注意的不是 VIX 很高，而是價格續跌時，VIX 是否開始不再創高。</p>
+              <table>
+                <thead><tr><th>VIX 狀態</th><th>代表意義</th><th>觀察重點</th></tr></thead>
+                <tbody>
+                  <tr><td>VIX 快速噴高</td><td>市場恐慌升溫</td><td>不急著猜底</td></tr>
+                  <tr><td>VIX 創歷史極端</td><td>避險需求極強</td><td>觀察是否過熱</td></tr>
+                  <tr><td>價格續跌但 VIX 不再創高</td><td>恐慌開始鈍化</td><td>賣壓可能接近衰竭</td></tr>
+                  <tr><td>VIX 高檔回落</td><td>避險買盤降溫</td><td>可搭配技術面找轉折</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="risk">
+            <div class="risk-num">03</div>
+            <div class="risk-body">
+              <div class="risk-tag">OPTION MAP / DEALER LINE</div>
+              <h2>大戶防線有沒有改變</h2>
+              <p>選擇權留倉不是拿來猜明天漲跌，而是觀察大資金是否在高波動環境重新定價風險。</p>
+              <table>
+                <thead><tr><th>觀察項目</th><th>要看什麼</th><th>代表意義</th></tr></thead>
+                <tbody>
+                  <tr><td>P/C Ratio</td><td>賣權與買權比例是否極端</td><td>市場避險情緒</td></tr>
+                  <tr><td>Put OI</td><td>深價外賣權未平倉是否暴增</td><td>大戶防線或結構布局</td></tr>
+                  <tr><td>防線位置</td><td>關鍵履約價是否被擊穿</td><td>市場風險是否擴大</td></tr>
+                  <tr><td>留倉變化</td><td>大量倉位是否移動</td><td>大資金是否重新定價風險</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="inner">
+        <div class="label">PANIC CHECKLIST / MARKET STAGE</div>
+        <p class="lead">市場暴跌時，不要先問哪裡是支撐。先用這張表定位：恐慌還在擴散，還是賣壓開始衰竭。</p>
+        <div class="checklist">
+          <div class="check">散戶多空比是否仍在極端正值？<span class="box"></span></div>
+          <div class="check">散戶是否開始停損或反手放空？<span class="box"></span></div>
+          <div class="check">VIX 是否已經噴到極端高檔？<span class="box"></span></div>
+          <div class="check">價格續跌時，VIX 是否不再創高？<span class="box"></span></div>
+          <div class="check">Put OI 是否在特定履約價暴增？<span class="box"></span></div>
+          <div class="check">大戶防線是否出現明顯移動？<span class="box"></span></div>
+          <div class="check">技術面是否開始出現求底結構？<span class="box"></span></div>
+        </div>
+        <div class="score">
+          <div><strong>多數偏否：</strong>恐慌可能還在擴散，不急著猜底。</div>
+          <div><strong>散戶翻空 + VIX 鈍化：</strong>市場可能進入情緒釋放階段。</div>
+          <div><strong>再搭配技術面求底：</strong>才有觀察長線機會的條件。</div>
+        </div>
+        <div class="locked"><strong>LIVE ONLY：</strong>散戶多空比實際網站怎麼看、VIX 鈍化案例、P/C Ratio 與 Put OI 解讀、123 求底法搭配情緒指標，保留到直播用盤中資料拆解。</div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="inner">
+        <div class="label">PRIVATE SIGNAL / LIVE UNLOCK</div>
+        <h2>你已經拿到風險儀表，下一步是看懂恐慌在哪個階段。</h2>
+        <p class="lead">市場暴跌時，最危險的不是下跌本身，而是你不知道現在到底是恐慌剛開始，還是賣壓快釋放完。更完整的實際數據判讀、案例拆解和技術面搭配，我會在直播裡用盤中資料帶你看。</p>
+        <div class="buttons">
+          <a class="btn" href="https://www.tiktok.com/@stock60s?_r=1&_t=ZS-96qAIhkMUTv" target="_blank" rel="noopener">
+            <div class="btn-main">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 6.7a4.9 4.9 0 0 1-3.8-4.3V2h-3.5v13.7a2.9 2.9 0 1 1-2.1-2.8V9.3a6.4 6.4 0 1 0 5.6 6.3V8.8a8.2 8.2 0 0 0 4.8 1.5V6.8c-.3 0-.7 0-1-.1Z"/></svg>
+              </span>
+              <div><span>LIVE</span><strong>TikTok 直播</strong></div>
+            </div>
+            <b>→</b>
+          </a>
+          <a class="btn" href="https://www.instagram.com/xiaostock60s" target="_blank" rel="noopener">
+            <div class="btn-main">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <div><span>INSTAGRAM</span><strong>Instagram</strong></div>
+            </div>
+            <b>→</b>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      PANIC RISK DASHBOARD / 本頁內容僅供市場情緒、技術面與籌碼面教學分享，不構成任何投資建議。投資請回到紀律、風控與自身風險承受度。
+    </footer>
+  </main>
+</body>
+</html>
